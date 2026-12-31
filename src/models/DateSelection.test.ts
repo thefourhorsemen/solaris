@@ -1,5 +1,19 @@
 import {DateRange, DateSelection} from "./DateSelection";
 
+test('average buckets preserve local clock time when converted back to dates', () => {
+  const selection = new DateSelection(DateRange.All, new Date(2022, 0, 1))
+  const group = selection.dayGrouper()
+
+  for (const hour of [0, 8, 23]) {
+    const winter = new Date(2022, 0, 12, hour, 15, 30, 125)
+    const summer = new Date(2022, 6, 12, hour, 15, 30)
+    expect(group(winter)).toBe(group(summer))
+
+    const bucket = new Date(group(winter))
+    expect([bucket.getHours(), bucket.getMinutes(), bucket.getSeconds()]).toEqual([hour, 15, 30])
+  }
+})
+
 test('day string', () => {
   const selection = new DateSelection(DateRange.Day, new Date("2022-08-10T16:15:00.000Z"))
 

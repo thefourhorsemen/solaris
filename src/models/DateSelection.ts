@@ -1,6 +1,5 @@
 import dayjs, {OpUnitType} from 'dayjs'
 import {DateTimeFormatOptions} from "luxon";
-import {LocalTime} from "@js-joda/core";
 
 export enum DateRange {
   Day = 1, Week, Month, Year, All
@@ -78,7 +77,8 @@ export class DateSelection {
   }
 
   dayGrouper(): (date: Date) => number {
-    return (date: Date) => LocalTime.of(date.getHours(), date.getMinutes(), date.getSeconds(), 0).toSecondOfDay() * 1000
+    // The chart recreates a Date from each key. Anchor all times to the same local day.
+    return (date: Date) => new Date(1970, 0, 1, date.getHours(), date.getMinutes(), date.getSeconds()).getTime()
   }
 
   toString(): string {
